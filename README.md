@@ -1,65 +1,53 @@
-# 🚀 Desafio: Conectando Microserviços: Banco Pyther 🚀  
+# 🏦 Banking Microservices — Python
 
-Bem-vindo ao repositório do desafio de programação! Este projeto consiste na criação de dois microsserviços utilizando Spring Boot, com foco em explorar o ecossistema RESTful e a interconexão entre aplicações com Feign Client. O objetivo é construir um sistema para **Cadastro de Clientes do Banco PYTHER**!
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white) ![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask) ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite)
 
-## 🛠️ Objetivo  
+A learning project implementing a customer-management system across two Flask REST services, with relational persistence and an illustrative credit-score rule.
 
-Criar duas aplicações Flask:  
-1. **Aplicação Cliente**:  
-   - Expor endpoints CRUD (Create, Read, Update, Delete) para gerenciamento de clientes.  
-   - Realizar requisições REST para a **Aplicação Servidora**.  
-   - Implementar um endpoint adicional para calcular o **Score de Crédito** baseado no saldo da conta corrente (`saldo_cc`).  
+## 🏗️ Architecture
 
-2. **Aplicação Servidora**:  
-   - Implementar operações CRUD para gerenciamento de clientes em uma base de dados H2 local.  
+```mermaid
+flowchart LR
+    A[API consumer] --> B[Request API :5000]
+    B --> C[CRUD API :5001]
+    C --> D[(SQLite)]
+    B --> E[(Local SQLite)]
+```
 
-Ambas as aplicações devem ser **totalmente testadas**, garantindo robustez e confiabilidade. Neste contexto, foi utilizado testes ponta a ponta com o Pytest...  
+## 📂 Components
 
----
+- `api_crud/` — customer CRUD service, models, resources and integration tests.
+- `api_requisicao/` — request-facing API, customer resources, score endpoint and tests.
 
-## 📝 Informações do Cliente  
+The code uses Flask, Flask-RESTful, SQLAlchemy and SQLite, rather than Spring Boot or H2.
 
-Cada cliente será representado pelas seguintes propriedades:  
-- **nome**: Nome completo do cliente.  
-- **telefone**: Número de telefone do cliente.  
-- **correntista**: Indica se o cliente é correntista (booleano).  
-- **score_credito**: Pontuação de crédito do cliente (calculado).  
-- **saldo_cc**: Saldo da conta corrente do cliente.  
+## 🔌 API entry points
 
----
+| Service | Route | Methods |
+| --- | --- | --- |
+| CRUD | /api/v1/clientes | GET, POST |
+| CRUD | /api/v1/clientes/{id} | GET, PUT, DELETE |
+| Request | /api/v1/conta/clientes | GET, POST |
+| Request | /api/v1/conta/clientes/{id} | GET, PUT, DELETE |
+| Request | /api/v1/conta/clientes/score_credito/{id} | GET |
 
-## 📂 Estrutura do Repositório  
+Customer fields include name, phone, account-holder status, account balance and score. The score is an illustrative rule, not a validated credit-risk model.
 
-O repositório contém as pastas para cada aplicação:  
+## 🚀 Local development
 
-- `api_crud`: Código e testes para a **Aplicação Cliente**.  
-- `api_requisicao`: Código e testes para a **Aplicação Servidora**.  
+Each service has its own requirements file. The original entry points are `api_crud/app.py` (port 5001) and `api_requisicao/app.py` (port 5000). Start the CRUD service first, then the request service, each from its own directory.
 
----
+The legacy dependency pins and database initialization require compatibility review before claiming a reproducible clean-environment run. Do not expose these debug servers publicly.
 
-## ⚙️ Endpoints  
+## 🧪 Testing
 
-### 1. Aplicação Cliente  
-**Base URL**: `/api/v1/conta/clientes`  
+Integration-test files are available under each service's `tests/` directory. They require local service/database setup.
 
-| Método  | Rota                | Descrição                                  |  
-|---------|---------------------|--------------------------------------------|  
-| POST    | `/`                 | Criar um novo cliente.                     |  
-| GET     | `/`                 | Listar todos os clientes.                  |  
-| GET     | `/{id}`             | Buscar cliente por ID.                     |  
-| PUT     | `/{id}`             | Atualizar informações do cliente por ID.   |  
-| DELETE  | `/{id}`             | Remover cliente por ID.                    |  
-| GET     | `/score/{id}`       | Calcular o Score de Crédito do cliente.    |  
+## 🛣️ Roadmap
 
-### 2. Aplicação Servidora  
-**Base URL**: `/api/v1/conta/clientes`  
+- [ ] Modernize Flask/SQLAlchemy dependencies and app initialization.
+- [ ] Replace tracked generated databases and bytecode with synthetic fixtures and ignore rules.
+- [ ] Add repeatable integration tests, structured logging and containerized development.
+- [ ] Explore synthetic transaction-event ingestion and downstream analytics.
 
-| Método  | Rota                | Descrição                                  |  
-|---------|---------------------|--------------------------------------------|  
-| POST    | `/`                 | Criar um novo cliente no banco.            |  
-| GET     | `/`                 | Listar todos os clientes do banco.         |  
-| GET     | `/{id}`             | Buscar cliente no banco por ID.            |  
-| PUT     | `/{id}`             | Atualizar informações do cliente no banco. |  
-| DELETE  | `/{id}`             | Remover cliente do banco por ID.           |  
-
----
+Academic software-engineering project; use synthetic customer records only.
